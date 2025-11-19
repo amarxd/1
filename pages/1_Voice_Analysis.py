@@ -13,6 +13,7 @@ import os
 from utils.voice_processor import VoiceProcessor
 from utils.model_loader import ModelLoader
 from utils.data_loader import DataLoader
+from utils.live_recording import LiveAudioRecorder
 
 # ------------------------------------------------------
 # Streamlit Configuration
@@ -182,10 +183,149 @@ def main():
                 os.unlink(tmp_path)
 
     # ------------------------------------------------------
-    # Real-Time Recording Placeholder
+    # Real-Time Recording
     # ------------------------------------------------------
     elif analysis_mode == "Real-time Recording":
-        st.warning("🎤 Real-time recording not supported in this environment. Use Upload instead.")
+        st.markdown("### 🎤 Live Audio Recording")
+        st.markdown("Record your voice directly using your microphone for real-time analysis")
+        
+        col1, col2 = st.columns([2, 1])
+        
+        with col1:
+            # Recording settings
+            recording_duration = st.slider("Recording Duration (seconds)", 3, 15, 5)
+            
+            st.markdown("""
+            **Recording Instructions:**
+            1. Ensure your microphone is connected and working
+            2. Speak clearly and naturally during the recording
+            3. Say sustained vowels (e.g., "Ahhhhh") for at least 3 seconds
+            4. Avoid background noise if possible
+            """)
+            
+            if st.button("🎙️ Start Live Recording", use_container_width=True):
+                with st.spinner(f"Recording audio for {recording_duration} seconds..."):
+                    try:
+                        # Initialize audio recorder
+                        audio_recorder = LiveAudioRecorder(sample_rate=22050)
+                        
+                        # Show countdown
+                        st.info(f"🔴 Recording in progress... Speak now for {recording_duration} seconds!")
+                        
+                        # Record audio
+                        success, audio_data, sr, message = audio_recorder.record_audio(
+                            duration_seconds=recording_duration
+                        )
+                        
+                        if success and audio_data is not None:
+                            st.success(message)
+                            
+                            # Save audio to temp file
+                            temp_audio_path = audio_recorder.save_audio(audio_data)
+                            
+                            if temp_audio_path:
+                                # Display audio info
+                                audio_info = audio_recorder.get_audio_info(audio_data)
+                                
+                                st.markdown("#### 🔊 Recording Information")
+                                col_a, col_b, col_c = st.columns(3)
+                                with col_a:
+                                    st.metric("Duration", f"{audio_info.get('duration', 0):.2f}s")
+                                with col_b:
+                                    st.metric("Sample Rate", f"{audio_info.get('sample_rate', 0)} Hz")
+                                with col_c:
+                                    st.metric("Peak Level", f"{audio_info.get('peak_db', 0):.1f} dB")
+                                
+                                # Play back recorded audio
+                                st.audio(audio_data, sample_rate=sr)
+                                
+                                # Analyze the recording
+                                if st.button("🔬 Analyze Recording", use_container_width=True):
+                                    with st.spinner("Extracting voice features..."):
+                                        features = voice_processor.extract_features(audio_data, sr)
+                                        
+                                        if features is not None:
+                                            st.markdown("### 📊 Voice Analysis Results")
+                                            
+                                            # Display key features
+                                            col_x, col_y, col_z = st.columns(3)
+                                            with col_x:
+                                                jitter = features.get('jitter_rap', 0)
+                                                st.metric("Jitter (RAP)", f"{jitter:.5f}",
+                                                        delta="Normal" if jitter < 0.005 else "Elevated",
+                                                        delta_color="normal" if jitter < 0.005 else "off")
+                                            
+                                            with col_y:
+                                                shimmer = features.get('shimmer', 0)
+                                                st.metric("Shimmer", f"{shimmer:.5f}",
+                                                        delta="Normal" if shimmer < 0.04 else "Elevated",
+                                                        delta_color="normal" if shimmer < 0.04 else "off")
+                                            
+                                            with col_z:
+                                                hnr = features.get('hnr', 25)
+                                                st.metric("HNR (dB)", f"{hnr:.2f}",
+                                                        delta="Normal" if hnr > 20 else "Low",
+                                                        delta_color="normal" if hnr > 20 else "off")
+                                            
+                                            # Make prediction
+                                            model = model_loader.load_voice_model(model_type)
+                                            prediction, confidence = voice_processor.predict_parkinsons(features, model)
+                                            
+                                            st.markdown("### 🎯 Parkinson's Detection Results")
+                                            if prediction == 1:
+                                                st.error(f"⚠️ Parkinson's Indicators Detected (Confidence: {confidence:.2f}%)")
+                                                st.markdown("""
+                                                **Recommendation:** These results suggest vocal patterns consistent with Parkinson's Disease. 
+                                                Please consult with a healthcare professional for comprehensive clinical evaluation.
+                                                """)
+                                            else:
+                                                st.success(f"✅ No Parkinson's Indicators Detected (Confidence: {confidence:.2f}%)")
+                                                st.markdown("""
+                                                **Result:** Voice parameters are within normal range. 
+                                                Continue regular health monitoring and consult a physician if symptoms develop.
+                                                """)
+                                            
+                                            # Store results in session state
+                                            st.session_state.voice_analysis_results = {
+                                                'features': features,
+                                                'prediction': prediction,
+                                                'confidence': confidence,
+                                                'audio_path': temp_audio_path
+                                            }
+                                        else:
+                                            st.error("Could not extract voice features. Please try recording again.")
+                            else:
+                                st.error("Failed to save audio recording.")
+                        else:
+                            st.error(f"Recording failed: {message}")
+                            st.info("Please check your microphone permissions and ensure no other application is using it.")
+                    
+                    except Exception as e:
+                        st.error(f"Error during live recording: {str(e)}")
+                        st.info("Microphone access may be restricted. Please check system permissions.")
+        
+        with col2:
+            st.markdown("#### 📋 Recording Tips")
+            st.markdown("""
+            **For Best Results:**
+            - Use a good quality microphone
+            - Record in a quiet environment
+            - Maintain consistent volume
+            - Speak naturally
+            
+            **Recommended Sounds:**
+            - Sustained "Ahhhhh" (3-5s)
+            - Counting from 1 to 10
+            - Reading a short passage
+            - Repeating "pa-ta-ka" rapidly
+            """)
+            
+            if 'voice_analysis_results' in st.session_state:
+                st.markdown("#### ✅ Latest Results")
+                results = st.session_state.voice_analysis_results
+                st.metric("Last Prediction", 
+                         "PD Detected" if results['prediction'] == 1 else "Normal",
+                         f"{results['confidence']:.1f}%")
 
     # ------------------------------------------------------
     # Dataset Analysis

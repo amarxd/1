@@ -8,6 +8,7 @@ import plotly.graph_objects as go
 import mediapipe as mp
 from utils.motion_processor import MotionProcessor
 from utils.model_loader import ModelLoader
+from utils.live_recording import MotionDataCollector
 import io
 import time
 
@@ -32,7 +33,7 @@ def main():
         st.markdown("### 🎯 Motion Analysis Type")
         analysis_type = st.selectbox(
             "Choose Analysis Mode",
-            ["Hand Tremor Detection", "Finger Tapping Test", "Bradykinesia Assessment", "Gait Analysis", "Postural Stability"]
+            ["User Report Entry", "Hand Tremor Detection", "Finger Tapping Test", "Bradykinesia Assessment", "Gait Analysis", "Postural Stability"]
         )
         
         st.markdown("### ⚙️ Detection Settings")
@@ -52,7 +53,252 @@ def main():
             st.metric("Coordination", f"{metrics.get('coordination', 0):.3f}")
     
     # Main analysis area
-    if analysis_type == "Hand Tremor Detection":
+    if analysis_type == "User Report Entry":
+        st.markdown("### 📝 User-Entered Motor Symptom Report")
+        st.markdown("""
+        Enter details about your motor symptoms based on your observations. 
+        This information will be used to calculate a motor symptom score and assess Parkinson's risk.
+        """)
+        
+        # Initialize motion data collector
+        if 'motion_collector' not in st.session_state:
+            st.session_state.motion_collector = MotionDataCollector()
+        
+        collector = st.session_state.motion_collector
+        
+        # Create tabs for different symptom categories
+        tab1, tab2, tab3, tab4, tab5 = st.tabs([
+            "🤝 Tremor", "🐌 Bradykinesia", "💪 Rigidity", "⚖️ Postural Instability", "🚶 Gait Disturbance"
+        ])
+        
+        with tab1:
+            st.markdown("#### Tremor Assessment")
+            st.markdown("Tremor is an involuntary shaking or rhythmic movement, typically in the hands.")
+            
+            tremor_present = st.checkbox("Tremor present", key="tremor_present")
+            
+            if tremor_present:
+                tremor_severity = st.select_slider(
+                    "Tremor Severity",
+                    options=["None", "Mild", "Moderate", "Severe", "Very Severe"],
+                    value="Mild",
+                    key="tremor_severity"
+                )
+                
+                tremor_location = st.multiselect(
+                    "Tremor Location",
+                    ["Right Hand", "Left Hand", "Both Hands", "Right Leg", "Left Leg", "Head", "Jaw"],
+                    key="tremor_location"
+                )
+                
+                tremor_frequency = st.selectbox(
+                    "Tremor Frequency",
+                    ["Rarely", "Occasionally", "Frequently", "Almost Always", "Constantly"],
+                    key="tremor_frequency"
+                )
+                
+                tremor_notes = st.text_area("Additional Notes", key="tremor_notes",
+                    placeholder="Describe when the tremor occurs, what makes it better/worse, etc.")
+                
+                collector.collect_tremor_data(
+                    present=tremor_present,
+                    severity=tremor_severity,
+                    location=tremor_location,
+                    frequency=tremor_frequency,
+                    notes=tremor_notes
+                )
+        
+        with tab2:
+            st.markdown("#### Bradykinesia Assessment")
+            st.markdown("Bradykinesia is slowness of movement, a cardinal symptom of Parkinson's.")
+            
+            brady_present = st.checkbox("Slowness of movement present", key="brady_present")
+            
+            if brady_present:
+                brady_severity = st.select_slider(
+                    "Bradykinesia Severity",
+                    options=["None", "Mild", "Moderate", "Severe", "Very Severe"],
+                    value="Mild",
+                    key="brady_severity"
+                )
+                
+                affected_activities = st.multiselect(
+                    "Affected Daily Activities",
+                    ["Buttoning clothes", "Writing", "Eating", "Walking", "Getting up from chair", "Turning in bed", "Brushing teeth"],
+                    key="affected_activities"
+                )
+                
+                brady_notes = st.text_area("Additional Notes", key="brady_notes",
+                    placeholder="Describe specific difficulties or patterns you've noticed...")
+                
+                collector.collect_bradykinesia_data(
+                    present=brady_present,
+                    severity=brady_severity,
+                    affected_activities=affected_activities,
+                    notes=brady_notes
+                )
+        
+        with tab3:
+            st.markdown("#### Rigidity Assessment")
+            st.markdown("Rigidity is increased muscle stiffness and resistance to movement.")
+            
+            rigidity_present = st.checkbox("Muscle stiffness present", key="rigidity_present")
+            
+            if rigidity_present:
+                rigidity_severity = st.select_slider(
+                    "Rigidity Severity",
+                    options=["None", "Mild", "Moderate", "Severe", "Very Severe"],
+                    value="Mild",
+                    key="rigidity_severity"
+                )
+                
+                rigidity_location = st.multiselect(
+                    "Affected Body Parts",
+                    ["Neck", "Shoulders", "Arms", "Legs", "Back", "Whole Body"],
+                    key="rigidity_location"
+                )
+                
+                rigidity_notes = st.text_area("Additional Notes", key="rigidity_notes",
+                    placeholder="Describe when stiffness is worst, any pain associated, etc.")
+                
+                collector.collect_rigidity_data(
+                    present=rigidity_present,
+                    severity=rigidity_severity,
+                    location=rigidity_location,
+                    notes=rigidity_notes
+                )
+        
+        with tab4:
+            st.markdown("#### Postural Instability Assessment")
+            st.markdown("Postural instability affects balance and coordination.")
+            
+            postural_present = st.checkbox("Balance problems present", key="postural_present")
+            
+            if postural_present:
+                postural_severity = st.select_slider(
+                    "Postural Instability Severity",
+                    options=["None", "Mild", "Moderate", "Severe", "Very Severe"],
+                    value="Mild",
+                    key="postural_severity"
+                )
+                
+                fall_history = st.checkbox("History of falls in past 6 months", key="fall_history")
+                
+                postural_notes = st.text_area("Additional Notes", key="postural_notes",
+                    placeholder="Describe balance issues, near-falls, need for support, etc.")
+                
+                collector.collect_postural_data(
+                    present=postural_present,
+                    severity=postural_severity,
+                    fall_history=fall_history,
+                    notes=postural_notes
+                )
+        
+        with tab5:
+            st.markdown("#### Gait Disturbance Assessment")
+            st.markdown("Gait disturbances affect how you walk and move.")
+            
+            gait_present = st.checkbox("Walking difficulties present", key="gait_present")
+            
+            if gait_present:
+                gait_severity = st.select_slider(
+                    "Gait Disturbance Severity",
+                    options=["None", "Mild", "Moderate", "Severe", "Very Severe"],
+                    value="Mild",
+                    key="gait_severity"
+                )
+                
+                gait_type = st.multiselect(
+                    "Type of Gait Problems",
+                    ["Shuffling", "Reduced arm swing", "Festination (rushed steps)", "Freezing of gait", "Small steps", "Difficulty turning"],
+                    key="gait_type"
+                )
+                
+                gait_notes = st.text_area("Additional Notes", key="gait_notes",
+                    placeholder="Describe walking patterns, specific situations where problems occur, etc.")
+                
+                collector.collect_gait_data(
+                    present=gait_present,
+                    gait_type=gait_type,
+                    severity=gait_severity,
+                    notes=gait_notes
+                )
+        
+        # Calculate and display motor score
+        st.markdown("---")
+        st.markdown("### 📊 Motor Symptom Assessment Results")
+        
+        if st.button("📈 Calculate Motor Score", use_container_width=True):
+            motor_scores = collector.calculate_motor_score()
+            summary = collector.get_summary()
+            
+            # Display overall metrics
+            col1, col2, col3, col4 = st.columns(4)
+            
+            with col1:
+                risk_color = "🔴" if motor_scores['risk_level'] == 'High' else "🟡" if motor_scores['risk_level'] == 'Moderate' else "🟢"
+                st.metric("Risk Level", f"{risk_color} {motor_scores['risk_level']}")
+            
+            with col2:
+                st.metric("Total Score", f"{motor_scores['total_score']}/{motor_scores['max_score']}")
+            
+            with col3:
+                st.metric("Symptom Count", motor_scores['symptom_count'])
+            
+            with col4:
+                st.metric("Normalized Score", f"{motor_scores['normalized_score']*100:.1f}%")
+            
+            # Display symptoms present
+            if motor_scores['symptoms_present']:
+                st.markdown("#### Symptoms Reported:")
+                for symptom in motor_scores['symptoms_present']:
+                    symptom_name = symptom.replace('_', ' ').title()
+                    st.markdown(f"✓ {symptom_name}")
+            
+            # Clinical recommendations
+            st.markdown("#### 🏥 Recommendations:")
+            
+            if motor_scores['risk_level'] == 'High':
+                st.error("""
+                **High Risk Assessment**
+                - Multiple motor symptoms reported with significant severity
+                - Strongly recommend consultation with neurologist or movement disorder specialist
+                - Consider comprehensive clinical evaluation including UPDRS assessment
+                - Document symptom progression and timing
+                """)
+            elif motor_scores['risk_level'] == 'Moderate':
+                st.warning("""
+                **Moderate Risk Assessment**
+                - Some motor symptoms present requiring attention
+                - Schedule appointment with primary care physician
+                - Consider referral to neurologist for detailed evaluation
+                - Monitor symptoms and track any changes
+                """)
+            elif motor_scores['risk_level'] == 'Low':
+                st.info("""
+                **Low Risk Assessment**
+                - Minimal motor symptoms reported
+                - Discuss symptoms with your doctor at next regular checkup
+                - Continue monitoring for any changes
+                - Maintain regular physical activity
+                """)
+            else:
+                st.success("""
+                **Minimal Risk**
+                - No significant motor symptoms reported
+                - Continue routine health monitoring
+                - Stay active and maintain healthy lifestyle
+                """)
+            
+            # Store results in session state
+            st.session_state.motion_report_results = summary
+            
+            # Option to save report
+            st.markdown("---")
+            if st.button("💾 Save Assessment to Session", use_container_width=True):
+                st.success("Assessment saved! You can access these results in the Clinical Reports page.")
+    
+    elif analysis_type == "Hand Tremor Detection":
         st.markdown("### 👋 Hand Tremor Detection")
         st.markdown("""
         **Instructions:**

@@ -6,11 +6,13 @@ import plotly.graph_objects as go
 from plotly.subplots import make_subplots
 from datetime import datetime, timedelta
 from utils.report_generator import ReportGenerator
+from utils.pdf_generator import PDFReportGenerator
 import io
 from reportlab.lib.pagesizes import letter
 from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Image, Table, TableStyle
 from reportlab.lib.styles import getSampleStyleSheet
 from reportlab.lib import colors
+import os
 
 st.set_page_config(page_title="Clinical Reports", page_icon="📋", layout="wide")
 
@@ -347,20 +349,66 @@ def main():
                         st.write("• Continue routine screening")
                         st.write("• Patient education on prevention")
                 
-                # Download report button
+                # Download PDF Report
                 st.markdown("---")
-                if st.button("📄 Generate PDF Report", use_container_width=True):
-                    pdf_buffer = generate_pdf_report(
-                        patient_name, patient_id, voice_results, handwriting_results, 
-                        combined_probability, risk_level, clinic_name, physician_name
-                    )
-                    
-                    st.download_button(
-                        label="📥 Download Clinical Report (PDF)",
-                        data=pdf_buffer.getvalue(),
-                        file_name=f"PD_Report_{patient_id}_{report_date.strftime('%Y%m%d')}.pdf",
-                        mime="application/pdf"
-                    )
+                st.markdown("### 📄 Download Professional PDF Report")
+                
+                if st.button("🔖 Generate PDF Report", use_container_width=True):
+                    with st.spinner("Generating professional PDF report..."):
+                        try:
+                            # Initialize PDF generator
+                            pdf_gen = PDFReportGenerator()
+                            
+                            # Prepare patient data
+                            patient_data = {
+                                'patient_id': patient_id,
+                                'name': patient_name,
+                                'age': patient_age,
+                                'gender': patient_gender,
+                                'assessment_date': test_date.strftime('%Y-%m-%d'),
+                                'referring_physician': referring_physician,
+                                'clinical_notes': clinical_notes
+                            }
+                            
+                            # Prepare analysis results
+                            analysis_results = {
+                                'voice_analysis': voice_results if "Voice Analysis" in analysis_components else None,
+                                'handwriting_analysis': handwriting_results if "Handwriting Analysis" in analysis_components else None,
+                                'facial_analysis': st.session_state.get('facial_metrics'),
+                                'motion_analysis': st.session_state.get('motion_report_results'),
+                                'overall_risk_score': combined_probability,
+                                'modalities_tested': analysis_components,
+                                'key_findings': [
+                                    f"Combined risk level: {risk_level}",
+                                    f"Detection probability: {combined_probability:.1%}",
+                                    "Multi-modal analysis completed successfully"
+                                ]
+                            }
+                            
+                            # Generate PDF
+                            pdf_path = pdf_gen.generate_clinical_report(patient_data, analysis_results)
+                            
+                            # Read generated PDF
+                            with open(pdf_path, 'rb') as pdf_file:
+                                pdf_bytes = pdf_file.read()
+                            
+                            # Offer download
+                            st.success("✅ PDF Report Generated Successfully!")
+                            st.download_button(
+                                label="📥 Download Clinical Report (PDF)",
+                                data=pdf_bytes,
+                                file_name=f"PD_Report_{patient_id}_{report_date.strftime('%Y%m%d')}.pdf",
+                                mime="application/pdf",
+                                use_container_width=True
+                            )
+                            
+                            # Clean up temp file
+                            if os.path.exists(pdf_path):
+                                os.remove(pdf_path)
+                        
+                        except Exception as e:
+                            st.error(f"Error generating PDF: {str(e)}")
+                            st.info("Please ensure all required data is available and try again.")
     
     elif report_type == "Batch Analysis Report":
         st.markdown("### 📊 Batch Analysis Report")

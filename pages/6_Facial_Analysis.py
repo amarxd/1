@@ -8,6 +8,7 @@ import plotly.graph_objects as go
 import mediapipe as mp
 from utils.facial_processor import FacialProcessor
 from utils.model_loader import ModelLoader
+from utils.live_recording import LiveVideoRecorder
 import io
 import time
 
@@ -65,62 +66,99 @@ def main():
         col1, col2 = st.columns([2, 1])
         
         with col1:
-            # Webcam capture
-            camera_placeholder = st.empty()
+            # Recording duration
+            recording_duration = st.slider("Recording Duration (seconds)", 5, 30, 15)
             
-            if st.button("🎥 Start Webcam Analysis", use_container_width=True):
-                with st.spinner("Initializing camera..."):
-                    # Simulate webcam initialization
-                    time.sleep(2)
+            # Webcam capture with live recording
+            if st.button("🎥 Start Live Webcam Recording", use_container_width=True):
+                with st.spinner(f"Recording facial expressions for {recording_duration} seconds..."):
+                    try:
+                        # Initialize video recorder
+                        video_recorder = LiveVideoRecorder()
+                        
+                        # Record video
+                        success, frames, message = video_recorder.start_recording(
+                            duration_seconds=recording_duration,
+                            camera_index=0
+                        )
+                        
+                        if success and frames is not None:
+                            st.success(message)
+                            
+                            # Analyze recorded frames
+                            st.markdown("#### 📊 Analyzing Recorded Facial Expressions")
+                            progress_bar = st.progress(0)
+                            
+                            # Analyze multiple frames and aggregate results
+                            all_metrics = []
+                            sample_frames = frames[::max(1, len(frames)//20)]  # Sample 20 frames
+                            
+                            for idx, frame in enumerate(sample_frames):
+                                features = facial_processor.extract_facial_features(frame)
+                                if features:
+                                    all_metrics.append(features)
+                                progress_bar.progress((idx + 1) / len(sample_frames))
+                            
+                            if all_metrics:
+                                # Calculate average metrics
+                                avg_metrics = {
+                                    'expression_score': np.mean([m.get('expression_mobility', 0.6) for m in all_metrics]),
+                                    'blink_rate': np.mean([m.get('blink_frequency', 18) for m in all_metrics]),
+                                    'symmetry': np.mean([m.get('facial_symmetry', 0.85) for m in all_metrics]),
+                                    'facial_movement': np.mean([m.get('expression_range', 0.4) for m in all_metrics])
+                                }
+                                
+                                st.session_state.facial_metrics = avg_metrics
+                                st.session_state.recorded_frames = frames
+                                
+                                # Display analysis results
+                                st.markdown("#### 📊 Live Recording Analysis Results")
+                                
+                                col_a, col_b, col_c, col_d = st.columns(4)
+                                
+                                with col_a:
+                                    score = avg_metrics['expression_score']
+                                    color = "normal" if score > 0.6 else "off"
+                                    st.metric("Expression Mobility", f"{score:.3f}", 
+                                            delta="Normal" if score > 0.6 else "Reduced", delta_color=color)
+                                
+                                with col_b:
+                                    blink_rate = avg_metrics['blink_rate']
+                                    color = "normal" if 15 <= blink_rate <= 20 else "off"
+                                    st.metric("Blink Rate", f"{blink_rate:.1f}/min",
+                                            delta="Normal" if 15 <= blink_rate <= 20 else "Abnormal", delta_color=color)
+                                
+                                with col_c:
+                                    symmetry = avg_metrics['symmetry']
+                                    color = "normal" if symmetry > 0.8 else "off"
+                                    st.metric("Facial Symmetry", f"{symmetry:.3f}",
+                                            delta="Good" if symmetry > 0.8 else "Asymmetric", delta_color=color)
+                                
+                                with col_d:
+                                    movement = avg_metrics['facial_movement']
+                                    color = "normal" if movement > 0.4 else "off"
+                                    st.metric("Spontaneous Movement", f"{movement:.3f}",
+                                            delta="Normal" if movement > 0.4 else "Reduced", delta_color=color)
+                                
+                                # Show sample frame
+                                st.markdown("#### 📸 Sample Frame from Recording")
+                                middle_frame = frames[len(frames)//2]
+                                st.image(middle_frame, caption="Sample facial expression frame", use_column_width=True)
+                                
+                                # Save recording option
+                                if st.button("💾 Save Recording", use_container_width=True):
+                                    saved_path = video_recorder.save_recording()
+                                    if saved_path:
+                                        st.success(f"Recording saved to: {saved_path}")
+                            else:
+                                st.warning("Could not extract facial features from recording. Please try again with better lighting.")
+                        else:
+                            st.error(f"Recording failed: {message}")
+                            st.info("Make sure your camera is connected and not being used by another application.")
                     
-                    # Create placeholder for live analysis
-                    analysis_container = st.container()
-                    
-                    with analysis_container:
-                        st.success("✅ Camera initialized successfully!")
-                        st.info("📸 Webcam analysis would run here in a real deployment")
-                        
-                        # Simulate real-time metrics
-                        metrics_placeholder = st.empty()
-                        
-                        # Display simulated metrics
-                        simulated_metrics = {
-                            'expression_score': np.random.uniform(0.3, 0.8),
-                            'blink_rate': np.random.uniform(10, 25),
-                            'symmetry': np.random.uniform(0.7, 0.95),
-                            'facial_movement': np.random.uniform(0.2, 0.6)
-                        }
-                        
-                        st.session_state.facial_metrics = simulated_metrics
-                        
-                        # Display analysis results
-                        st.markdown("#### 📊 Live Analysis Results")
-                        
-                        col_a, col_b, col_c, col_d = st.columns(4)
-                        
-                        with col_a:
-                            score = simulated_metrics['expression_score']
-                            color = "normal" if score > 0.6 else "off"
-                            st.metric("Expression Mobility", f"{score:.3f}", 
-                                    delta="Normal" if score > 0.6 else "Reduced", delta_color=color)
-                        
-                        with col_b:
-                            blink_rate = simulated_metrics['blink_rate']
-                            color = "normal" if 15 <= blink_rate <= 20 else "off"
-                            st.metric("Blink Rate", f"{blink_rate:.1f}/min",
-                                    delta="Normal" if 15 <= blink_rate <= 20 else "Abnormal", delta_color=color)
-                        
-                        with col_c:
-                            symmetry = simulated_metrics['symmetry']
-                            color = "normal" if symmetry > 0.8 else "off"
-                            st.metric("Facial Symmetry", f"{symmetry:.3f}",
-                                    delta="Good" if symmetry > 0.8 else "Asymmetric", delta_color=color)
-                        
-                        with col_d:
-                            movement = simulated_metrics['facial_movement']
-                            color = "normal" if movement > 0.4 else "off"
-                            st.metric("Spontaneous Movement", f"{movement:.3f}",
-                                    delta="Normal" if movement > 0.4 else "Reduced", delta_color=color)
+                    except Exception as e:
+                        st.error(f"Error during live recording: {str(e)}")
+                        st.info("Camera access may be restricted. Please check browser permissions.")
         
         with col2:
             st.markdown("#### 🎯 Detection Guidelines")

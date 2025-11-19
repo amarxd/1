@@ -1,77 +1,80 @@
-# Parkinson's Disease Detection System
+# Parkinson's Detection System - Replit Project
 
 ## Overview
 
-A clinical-grade machine learning system for detecting Parkinson's Disease through multimodal analysis of voice recordings and handwriting patterns. The system integrates pre-trained ML models achieving up to 98% accuracy by analyzing vocal biomarkers (jitter, shimmer, fundamental frequency) and motor dysfunction indicators in handwriting (tremor patterns, micrographia, spiral drawings). Built as a Streamlit web application with comprehensive dataset exploration, model comparison capabilities, and medical-grade clinical reporting functionality.
+Clean, lightweight Parkinson's Disease detection system rebuilt from scratch with minimal dependencies. This version focuses on simplicity and offline capability.
+
+## Recent Changes (November 19, 2025)
+
+### Complete Rebuild
+- Removed all ML models, datasets, and complex dependencies
+- Created clean modular structure with separate files for each feature
+- Simplified codebase to be beginner-friendly
+- Reduced dependencies to essential packages only
+
+### Current Structure
+```
+main.py                    # Streamlit app entry point
+facial_live.py            # OpenCV camera capture
+audio_record.py           # Sounddevice audio recording
+motion_report.py          # User input motion assessment
+report_generator.py       # ReportLab PDF generation
+requirements.txt          # Minimal dependencies
+```
+
+### Features
+1. Live facial image capture (OpenCV)
+2. Live audio recording (sounddevice - **note: requires local PortAudio**)
+3. Manual motion assessment entry
+4. PDF report generation with all collected data
+
+## Project Architecture
+
+**Type**: Streamlit web application
+**Runtime**: Python 3.11
+**Dependencies**: streamlit, opencv-python, sounddevice, soundfile, reportlab, numpy
+
+### Key Decisions
+- **Removed ML Models**: Eliminated sklearn, librosa, mediapipe to keep project lightweight
+- **Manual Input**: Motion detection now based on user-entered report details instead of complex analysis
+- **Offline First**: Designed to run on local machines without cloud dependencies
+- **Simple Structure**: Each module is a single file with clear purpose
+
+## Known Limitations
+
+### Cloud Environment (Replit)
+- **Audio recording doesn't work** in Replit due to missing PortAudio system library
+- Camera access may be limited in cloud environments
+- For full functionality, download and run locally
+
+### Local Environment
+- Requires PortAudio installation for audio recording
+- Requires webcam for facial recording
+- Requires microphone for audio recording
 
 ## User Preferences
 
-Preferred communication style: Simple, everyday language.
+- **Code Style**: Clean, minimal, beginner-friendly
+- **Structure**: Modular with separate files per feature
+- **Dependencies**: Keep to absolute minimum
+- **Focus**: Offline capability and local VS Code compatibility
 
-## System Architecture
+## Development Notes
 
-### Frontend Architecture
-- **Framework**: Streamlit-based web application with multi-page navigation
-- **Page Structure**: Modular design with dedicated pages for voice analysis, handwriting analysis, dataset exploration, model comparison, and clinical reporting
-- **Interactive Components**: Real-time audio recording, drawable canvas for handwriting analysis, interactive data visualizations using Plotly
-- **Layout**: Wide layout with expandable sidebar navigation and responsive column-based content organization
+### Data Storage
+- `data/facial/` - Captured facial images
+- `data/audio/` - Recorded audio files
+- `data/reports/` - Generated PDF reports
 
-### Backend Architecture
-- **Processing Pipeline**: Modular utility classes for voice and handwriting feature extraction
-- **Voice Processing**: Librosa-based audio analysis extracting jitter, shimmer, HNR, and spectral features from speech signals
-- **Handwriting Processing**: OpenCV and scikit-image based analysis of drawing patterns, tremor detection, and motor dysfunction indicators
-- **Feature Engineering**: Comprehensive feature registries defining clinical thresholds, normal ranges, and PD-specific biomarkers
+### Workflow
+- Single workflow: "Parkinson's Detection System"
+- Command: `streamlit run main.py --server.port 5000`
+- Port 5000 for webview compatibility
 
-### Machine Learning Models
-- **Voice Analysis Models**: Random Forest (95.58% accuracy), MLP Neural Network (98.31% accuracy), CNN Spectrogram, LSTM Sequential
-- **Handwriting Models**: Deep CNN (99.22% accuracy), Transfer Learning CNN, Random Forest, SVM Classifier
-- **Model Management**: Centralized ModelLoader class handling training, loading, and prediction across multiple algorithms
-- **Performance Tracking**: Built-in model comparison with accuracy, sensitivity, specificity, F1-score, and AUC-ROC metrics
+## Future Enhancements
 
-### Data Management
-- **Dataset Integration**: UCI Oxford Parkinson's voice dataset, handwriting pattern datasets, PPMI clinical progression data
-- **Data Loading**: Automated dataset downloading and caching with fallback synthetic data generation
-- **Feature Definitions**: Structured feature registries with clinical significance, normal ranges, and PD trend indicators
-- **Data Processing**: Standardized preprocessing pipelines for audio signals and image data
-
-### Clinical Reporting System
-- **Report Types**: Individual patient reports, batch analysis, clinical study reports, progress monitoring
-- **Risk Assessment**: Multi-level risk stratification with clinical thresholds and color-coded severity indicators
-- **Clinical Integration**: Medical-grade documentation with physician details, clinic information, and follow-up recommendations
-- **Export Capabilities**: PDF report generation with comprehensive analysis results and visualizations
-
-## External Dependencies
-
-### Core ML and Data Science Libraries
-- **pandas**: Data manipulation and analysis for clinical datasets
-- **numpy**: Numerical computing for signal processing and feature calculations
-- **scikit-learn**: Machine learning models, preprocessing, and evaluation metrics
-- **scipy**: Scientific computing for statistical analysis and signal processing
-
-### Audio Processing
-- **librosa**: Audio analysis and feature extraction for voice biomarker detection
-- **soundfile**: Audio file I/O operations for voice recording processing
-
-### Image Processing and Computer Vision
-- **opencv-python (cv2)**: Image preprocessing and analysis for handwriting patterns
-- **PIL (Pillow)**: Image manipulation and format conversion
-- **scikit-image**: Advanced image processing for tremor detection and pattern analysis
-
-### Web Application Framework
-- **streamlit**: Primary web application framework with interactive components
-- **streamlit-drawable-canvas**: Custom component for interactive handwriting/drawing analysis
-
-### Visualization and Reporting
-- **plotly**: Interactive data visualizations and medical charts
-- **seaborn**: Statistical data visualization for dataset exploration
-- **reportlab**: PDF generation for clinical reports and medical documentation
-
-### Data Sources
-- **UCI Oxford Parkinson Dataset**: Voice recordings from 195 subjects (23 PD patients, 8 controls)
-- **Handwriting Pattern Datasets**: Motor dysfunction analysis from 62 PD patients and 15 healthy controls
-- **PPMI Clinical Data**: Parkinson's Progression Markers Initiative dataset with 600 clinical instances
-
-### File I/O and Utilities
-- **joblib**: Model serialization and loading for ML pipeline persistence
-- **tempfile**: Temporary file handling for audio processing workflows
-- **urllib**: Dataset downloading and external data source integration
+If requested:
+- Add simple ML models (optional, lightweight only)
+- Add sample data for testing
+- Improve PDF report design
+- Add more motion assessment parameters

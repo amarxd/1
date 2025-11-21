@@ -1,3 +1,14 @@
+my_env/
 parkinson_env/
+__pycache__/
+*.pyc
+*.pyd
+*.dll
+*.whl
+env/
+venv/
+build/
+dist/
+*.egg-info/parkinson_env/
 my_env/
 *.dll

@@ -141,6 +141,26 @@ def main():
                                     st.metric("Spontaneous Movement", f"{movement:.3f}",
                                             delta="Normal" if movement > 0.4 else "Reduced", delta_color=color)
                                 
+                                # Get PD prediction from facial processor using actual model
+                                st.markdown("---")
+                                
+                                # Use the first frame's features for prediction (could aggregate all frames)
+                                if all_metrics:
+                                    # Aggregate features from all analyzed frames
+                                    aggregated_features = {
+                                        'expression_mobility': avg_metrics['expression_score'],
+                                        'blink_frequency': avg_metrics['blink_rate'],
+                                        'facial_symmetry': avg_metrics['symmetry'],
+                                        'expression_range': avg_metrics['facial_movement']
+                                    }
+                                    
+                                    # Get actual model prediction
+                                    pd_prediction, pd_confidence = facial_processor.predict_parkinsons_facial(aggregated_features)
+                                    
+                                    display_pd_result(pd_prediction, pd_confidence/100 if pd_confidence > 1 else pd_confidence, "Facial Analysis")
+                                    display_medical_disclaimer()
+                                st.markdown("---")
+                                
                                 # Show sample frame
                                 st.markdown("#### 📸 Sample Frame from Recording")
                                 middle_frame = frames[len(frames)//2]

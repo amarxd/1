@@ -35,7 +35,7 @@ Your project already includes these core dependencies in `pyproject.toml`:
 
 
 
-### For Local Development (VS Code):
+### For Local Development (VS Code, PyCharm, etc.):
 
 1. **Create virtual environment:**
    ```bash
@@ -49,13 +49,29 @@ Your project already includes these core dependencies in `pyproject.toml`:
    pip install numpy pandas scikit-learn scipy joblib
    pip install opencv-python pillow mediapipe
    pip install plotly matplotlib seaborn
-   pip install reportlab
+   pip install reportlab librosa soundfile
    ```
 
-3. **Optional Audio Processing (Python <3.10):**
+3. **For audio recording features (optional):**
+   
+   **Windows:**
    ```bash
-   pip install librosa soundfile
+   pip install sounddevice
    ```
+   
+   **Mac:**
+   ```bash
+   brew install portaudio
+   pip install sounddevice
+   ```
+   
+   **Linux:**
+   ```bash
+   sudo apt-get install portaudio19-dev
+   pip install sounddevice
+   ```
+   
+   Note: If audio recording doesn't work, you can still upload audio files for analysis.
 
 4. **Run the application:**
    ```bash
@@ -77,8 +93,11 @@ Your project already includes these core dependencies in `pyproject.toml`:
 - Camera access for facial and motion analysis
 - Microphone access for voice analysis
 
-## Deployment
+## Running the Application
 
-The application runs on port 5000 by default:
-- Local: http://localhost:5000
-- Replit: Automatically configured
+The application runs on port 8501 by default (Streamlit default):
+```bash
+streamlit run app.py
+```
+
+Access the application at: http://localhost:8501

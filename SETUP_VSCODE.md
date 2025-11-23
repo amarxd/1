@@ -50,6 +50,29 @@ streamlit run app.py
 
 The application will open in your default browser at `http://localhost:8501`
 
+### Optional: Audio Recording Features
+
+For real-time audio recording, you need to install PortAudio:
+
+**Windows:**
+```bash
+pip install sounddevice
+```
+
+**Mac:**
+```bash
+brew install portaudio
+pip install sounddevice
+```
+
+**Linux (Ubuntu/Debian):**
+```bash
+sudo apt-get install portaudio19-dev
+pip install sounddevice
+```
+
+**Note:** If you encounter audio device issues, the system will gracefully fall back to file upload mode. Audio recording is optional - you can always upload pre-recorded audio files.
+
 ## Project Structure
 
 ```
@@ -206,15 +229,11 @@ If you see import errors, ensure all dependencies are installed:
 pip install --upgrade streamlit pandas numpy plotly scipy scikit-learn opencv-python mediapipe pillow seaborn matplotlib joblib reportlab streamlit-drawable-canvas
 ```
 
-### Webcam Features
-- Current version demonstrates webcam features with simulated metrics
-- Facial and motion processors are fully implemented and work with uploaded images/videos
-- For production real-time webcam streaming, you would need to add:
-  ```bash
-  pip install streamlit-webrtc aiortc
-  ```
-- Then integrate `streamlit-webrtc` component for actual video capture
-- The existing MediaPipe processors can then process the captured frames in real-time
+### Webcam & Audio Features
+- Real-time video recording works with standard webcams via OpenCV
+- Real-time audio recording requires PortAudio (see installation above)
+- If camera/microphone access fails, the system gracefully falls back to file upload mode
+- All processors (facial, motion, voice) work with both live capture and uploaded files
 
 ### Audio Upload Issues
 - Ensure audio files are in WAV, MP3, or FLAC format

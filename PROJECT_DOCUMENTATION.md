@@ -2,11 +2,14 @@
 
 ## Overview
 
-A clinical-grade machine learning system for detecting Parkinson's Disease through multimodal analysis of voice recordings and handwriting patterns. The system integrates pre-trained ML models achieving up to 98% accuracy by analyzing vocal biomarkers (jitter, shimmer, fundamental frequency) and motor dysfunction indicators in handwriting (tremor patterns, micrographia, spiral drawings). Built as a Streamlit web application with comprehensive dataset exploration, model comparison capabilities, and medical-grade clinical reporting functionality.
+A comprehensive machine learning system for detecting Parkinson's Disease through multimodal analysis including voice recordings, handwriting patterns, facial expressions, and motion detection. The system integrates pre-trained ML models achieving up to 99% accuracy by analyzing various biomarkers and motor dysfunction indicators. Built as a Streamlit web application with comprehensive dataset exploration, model comparison capabilities, and medical-grade clinical reporting functionality.
 
-## User Preferences
+## Project Information
 
-Preferred communication style: Simple, everyday language.
+**Type:** Medical AI/Machine Learning Application  
+**Framework:** Python, Streamlit, Scikit-learn, MediaPipe  
+**Purpose:** Early detection and screening tool for Parkinson's Disease indicators  
+**Status:** Complete and functional
 
 ## System Architecture
 

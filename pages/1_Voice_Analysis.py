@@ -14,6 +14,7 @@ from utils.voice_processor import VoiceProcessor
 from utils.model_loader import ModelLoader
 from utils.data_loader import DataLoader
 from utils.live_recording import LiveAudioRecorder
+from utils.result_display import display_pd_result, display_medical_disclaimer
 
 # ------------------------------------------------------
 # Streamlit Configuration
@@ -272,18 +273,8 @@ def main():
                                             prediction, confidence = voice_processor.predict_parkinsons(features, model)
                                             
                                             st.markdown("### 🎯 Parkinson's Detection Results")
-                                            if prediction == 1:
-                                                st.error(f"⚠️ Parkinson's Indicators Detected (Confidence: {confidence:.2f}%)")
-                                                st.markdown("""
-                                                **Recommendation:** These results suggest vocal patterns consistent with Parkinson's Disease. 
-                                                Please consult with a healthcare professional for comprehensive clinical evaluation.
-                                                """)
-                                            else:
-                                                st.success(f"✅ No Parkinson's Indicators Detected (Confidence: {confidence:.2f}%)")
-                                                st.markdown("""
-                                                **Result:** Voice parameters are within normal range. 
-                                                Continue regular health monitoring and consult a physician if symptoms develop.
-                                                """)
+                                            display_pd_result(prediction, confidence/100 if confidence > 1 else confidence, "Voice Analysis")
+                                            display_medical_disclaimer()
                                             
                                             # Store results in session state
                                             st.session_state.voice_analysis_results = {

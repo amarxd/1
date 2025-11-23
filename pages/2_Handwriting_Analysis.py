@@ -8,6 +8,7 @@ from streamlit_drawable_canvas import st_canvas
 from utils.handwriting_processor import HandwritingProcessor
 from utils.model_loader import ModelLoader
 from utils.data_loader import DataLoader
+from utils.result_display import display_pd_result, display_medical_disclaimer
 import io
 
 st.set_page_config(page_title="Handwriting Analysis", page_icon="✍️", layout="wide")
@@ -236,10 +237,9 @@ def main():
                                 
                                 st.divider()
                                 
+                                display_pd_result(prediction, confidence/100 if confidence > 1 else confidence, "Handwriting Analysis")
+                                
                                 if prediction == 1:
-                                    st.error("### ⚠️ PARKINSON'S DISEASE INDICATORS DETECTED")
-                                    st.markdown(f"**Confidence Level:** {confidence:.2f}%")
-                                    st.markdown(f"**Model Used:** {model_type}")
                                     
                                     st.divider()
                                     
@@ -494,10 +494,9 @@ def main():
                                 
                                 st.divider()
                                 
+                                display_pd_result(prediction, confidence/100 if confidence > 1 else confidence, "Handwriting Analysis")
+                                
                                 if prediction == 1:
-                                    st.error("### ⚠️ PARKINSON'S DISEASE INDICATORS DETECTED")
-                                    st.markdown(f"**Confidence Level:** {confidence:.2f}%")
-                                    st.markdown(f"**Model Used:** {model_type}")
                                     
                                     st.divider()
                                     

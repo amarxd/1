@@ -7,6 +7,7 @@ import plotly.express as px
 import plotly.graph_objects as go
 import mediapipe as mp
 from utils.motion_processor import MotionProcessor
+from utils.result_display import display_pd_result, display_medical_disclaimer
 from utils.model_loader import ModelLoader
 from utils.live_recording import MotionDataCollector
 import io
